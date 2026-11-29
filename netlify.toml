@@ -1,0 +1,6 @@
+# ArthaSetu is a dependency-free static site (plain HTML/CSS/JS) that lives in
+# the ArthaSetu/ subfolder. There is no build step: Netlify publishes the
+# folder as-is.
+[build]
+  publish = "ArthaSetu"
+  command = ""
