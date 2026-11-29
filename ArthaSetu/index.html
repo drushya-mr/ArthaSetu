@@ -1,0 +1,849 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+  
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ArthaSetu – Connecting People with Financial Clarity</title>
+  <meta name="description" content="Voice-first financial and inventory assistant for street vendors and small shopkeepers in Kannada, English, and Kanglish.">
+  <link rel="stylesheet" href="./css/style.css">
+</head>
+<body>
+
+  <!-- Top Application Header -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand-wrapper">
+        <div class="logo-bridge" aria-hidden="true">
+          <!-- Bridge Arch (Setu) SVG -->
+          <svg viewBox="0 0 100 100" stroke-width="8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M 12 75 Q 50 15 88 75"></path>
+            <path d="M 8 75 L 92 75"></path>
+            <path d="M 32 50 L 32 75"></path>
+            <path d="M 50 42 L 50 75"></path>
+            <path d="M 68 50 L 68 75"></path>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>
+            <span data-i18n="appName">Artha Setu</span>
+            <span class="app-badge">ArthaSetu</span>
+          </h1>
+          <p data-i18n="appTagline">A simple bridge between business and accounting</p>
+        </div>
+      </div>
+
+      <!-- Controls: Guided Tour & Language -->
+      <div class="header-controls">
+        <button id="btn-start-tour" class="btn-tour-trigger" data-i18n="tourBtn">Guide (Tour)</button>
+        <div class="lang-picker-wrapper">
+          <label for="lang-toggle" style="font-size: 0.9rem;">🌐</label>
+          <select id="lang-toggle" aria-label="Select Language">
+            <option value="kn" selected="">Kannada</option>
+            <option value="en">English (India)</option>
+          </select>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Navigation Tab Bar -->
+  <nav class="tab-nav" aria-label="Main Navigation">
+    <div class="tab-nav-inner">
+      <button class="tab-btn active" data-tab-target="home" aria-selected="true" role="tab">
+        <span>🏠</span>
+        <span data-i18n="tabHome">Home</span>
+      </button>
+      <button class="tab-btn" data-tab-target="ledger" aria-selected="false" role="tab">
+        <span>📖</span>
+        <span data-i18n="tabLedger">Ledger</span>
+      </button>
+      <button class="tab-btn" data-tab-target="credit" aria-selected="false" role="tab">
+        <span>👥</span>
+        <span data-i18n="tabCredit">Customer Credit</span>
+      </button>
+      <button class="tab-btn" data-tab-target="inventory" aria-selected="false" role="tab">
+        <span>📦</span>
+        <span data-i18n="tabInventory">Stock</span>
+      </button>
+      <button class="tab-btn" data-tab-target="reports" aria-selected="false" role="tab">
+        <span>📊</span>
+        <span data-i18n="tabReports">Reports</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Main Application Body -->
+  <main class="main-content">
+    
+    <!-- Printable Header (Visible only when Printing / Saving as PDF) -->
+    <div class="print-report-header">
+      <h1>ಅರ್ಥಸೇತು (ArthaSetu) - ವ್ಯಾಪಾರ ವರದಿ (Business Report)</h1>
+      <p id="print-date-display">ದಿನಾಂಕ: 29/11/2026 | ಅವಧಿ: TODAY</p>
+    </div>
+
+    <!-- Dynamic notices (Speech API support / TTS voice warnings) -->
+    <div id="voice-notice-container" role="region" aria-live="polite"></div>
+
+    <!-- TAB 1: HOME / DASHBOARD -->
+    <section id="tab-home" class="tab-panel active" role="tabpanel">
+      
+      <!-- Voice Assistant Hero Section -->
+      <div class="voice-hero-card">
+        <div class="mic-button-wrapper">
+          <div id="mic-pulse-ring" class="mic-pulse-ring"></div>
+          <button id="mic-button" class="btn-big-mic" aria-label="Start Voice Recording">
+            🎙️
+          </button>
+        </div>
+        <div id="mic-status-text" class="mic-status-label" data-i18n="micTapToSpeak">Touch to speak by voice</div>
+        <p class="mic-hint-text" data-i18n="micHint">Speak in Kannada, English, or Kanglish: "500 sales", "200 expenses", "Ramesh gave 100"</p>
+
+        <!-- "Try Saying" Demo Chips for instant demo without hardware mic -->
+        <div class="try-saying-container">
+          <div class="try-saying-label" data-i18n="trySayingLabel">👉 Try saying this:</div>
+          <div class="try-chips-grid">
+            <button class="chip-btn" data-demo-speech="ಇವತ್ತು 500 ರೂಪಾಯಿ ಮಾರಾಟ">"500 sales"</button>
+            <button class="chip-btn" data-demo-speech="ಇವತ್ತು 200 ರೂಪಾಯಿ ಖರ್ಚಾಯಿತು">"200 expenses"</button>
+            <button class="chip-btn" data-demo-speech="ರಮೇಶ್ 100 ರೂಪಾಯಿ ಕೊಟ್ಟ">"Ramesh gave 100"</button>
+            <button class="chip-btn" data-demo-speech="ಲಕ್ಷ್ಮಿಗೆ 200 ರೂಪಾಯಿ ಸಾಲ">"A 200 loan to Lakshmi"</button>
+            <button class="chip-btn" data-demo-speech="20 ಕೆಜಿ ಟೊಮೇಟೊ ತಂದೆ">"20 kg tomatoes brought"</button>
+            <button class="chip-btn" data-demo-speech="ಟೊಮೇಟೊ ಎಷ್ಟು ಉಳಿದಿದೆ?">"How much tomato is left?"</button>
+            <button class="chip-btn" data-demo-speech="ಈ ವಾರದ ಮಾರಾಟ ಎಷ್ಟು?">"What's this week's sale?"</button>
+            <button class="chip-btn" data-demo-speech="ಲೆಕ್ಕ ಎಷ್ಟು">"How much is the account?"</button>
+          </div>
+        </div>
+
+        <!-- Voice Live Feedback Area -->
+        <div class="voice-feedback-area">
+          <div class="feedback-card">
+            <div class="feedback-card-label" data-i18n="recognizedTextLabel">Recognized command:</div>
+            <div id="recognized-text-display" class="feedback-card-text">200 rupees to Lakshmi</div>
+          </div>
+
+          <div id="assistant-reply-container" class="feedback-card assistant-reply-box">
+            <div class="feedback-card-label" data-i18n="assistantReplyLabel">Assistant reply:</div>
+            <div id="assistant-reply-display" class="feedback-card-text">Today's total sale is 0 rupees. The cost is 0 rupees. Your net profit is 0 rupees. The outstanding loan is 200 rupees.</div>
+          </div>
+        </div>
+
+        <!-- Typed input fallback form -->
+        <div class="typed-command-bar">
+          <form id="command-form" class="typed-form">
+            <input type="text" id="command-input" class="typed-input" data-i18n-placeholder="typeInputPlaceholder" placeholder="Or type here (e.g., 500 sales, 20 kg tomatoes)..." autocomplete="off">
+            <button type="submit" class="btn-send" data-i18n="sendBtn">Submit</button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Action Buttons: Hear Summary & Undo -->
+      <div class="action-buttons-banner">
+        <button id="hear-summary-btn" class="btn-hear-summary" data-i18n="hearSummaryBtn">Listen 🔊 to today's summary</button>
+        <button id="btn-undo-action" class="btn-undo-action" data-i18n="undoBtn">↩️ Undo last action</button>
+      </div>
+
+      <!-- KPI Summary Cards with Animated Count-Up -->
+      <div class="kpi-grid">
+        <div class="kpi-card kpi-card-sales">
+          <div class="kpi-title">
+            <span>💰</span>
+            <span data-i18n="todaySales">Today's Sale</span>
+          </div>
+          <div id="kpi-sales-amount" class="kpi-value">₹0</div>
+        </div>
+
+        <div class="kpi-card kpi-card-expenses">
+          <div class="kpi-title">
+            <span>📉</span>
+            <span data-i18n="todayExpenses">Today's Expenses</span>
+          </div>
+          <div id="kpi-expenses-amount" class="kpi-value">₹0</div>
+        </div>
+
+        <div class="kpi-card kpi-card-profit">
+          <div class="kpi-title">
+            <span>✨</span>
+            <span data-i18n="todayProfit">Net profit</span>
+          </div>
+          <div id="kpi-profit-amount" class="kpi-value positive">₹0</div>
+        </div>
+
+        <div class="kpi-card kpi-card-credit">
+          <div class="kpi-title">
+            <span>🤝</span>
+            <span data-i18n="pendingCredit">Outstanding Credit</span>
+          </div>
+          <div id="kpi-credit-amount" class="kpi-value">₹200</div>
+        </div>
+      </div>
+
+      <!-- Daily Profit Goal Card with Celebration Animation -->
+      <div class="goal-card">
+        <div id="goal-celebration-burst" class="celebration-burst"></div>
+        <div class="goal-card-header">
+          <div class="goal-title">
+            <span>🎯</span>
+            <span data-i18n="goalTitle">Daily profit target</span>
+          </div>
+          <div class="goal-target-val">
+            <font><span data-i18n="goalTarget">Goal:</span> <span id="goal-target-display">₹1,000</span></font>
+          </div>
+        </div>
+        <div class="goal-progress-track">
+          <div id="goal-progress-fill" class="goal-progress-fill" style="width: 0%;"></div>
+        </div>
+        <div class="goal-status-line">
+          <span data-i18n="goalProgress">Goal Achievement:</span>
+          <span id="goal-percent-display">0%</span>
+        </div>
+      </div>
+
+      <!-- 7-Day Sales vs Expenses Interactive SVG Chart Card -->
+      <div class="chart-section-card">
+        <div class="chart-header">
+          <div class="section-title" style="margin-bottom:0;" data-i18n="chartTitle">Sales vs Expenses — Last 7 Days</div>
+          <div class="chart-legend">
+            <div class="legend-item">
+              <span class="legend-color legend-sales"></span>
+              <span data-i18n="chartLegendSales">Sales (Sales)</span>
+            </div>
+            <div class="legend-item">
+              <span class="legend-color legend-expenses"></span>
+              <span data-i18n="chartLegendExpenses">Expenses</span>
+            </div>
+          </div>
+        </div>
+        <div id="chart-svg-container" class="chart-container-box">
+      <svg class="interactive-chart-svg" viewBox="0 0 640 240" width="100%" height="auto" role="img" aria-label="7-Day Sales vs Expenses Chart">
+        <style>
+          .chart-bar { transition: transform 0.25s ease, opacity 0.2s ease; transform-origin: bottom; cursor: pointer; }
+          .chart-bar:hover { opacity: 0.85; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.2)); }
+          .chart-day-group:focus { outline: none; }
+          .chart-day-group:focus rect { stroke: #c9a227; stroke-width: 2px; }
+        </style>
+        
+        <line x1="45" y1="200" x2="620" y2="200" stroke="#e5deb8" stroke-dasharray="3,3" stroke-width="1"></line>
+        <text x="39" y="204" text-anchor="end" font-size="10" fill="#6b7280" font-family="system-ui">₹0</text>
+      
+        <line x1="45" y1="157.5" x2="620" y2="157.5" stroke="#e5deb8" stroke-dasharray="3,3" stroke-width="1"></line>
+        <text x="39" y="161.5" text-anchor="end" font-size="10" fill="#6b7280" font-family="system-ui">₹250</text>
+      
+        <line x1="45" y1="115" x2="620" y2="115" stroke="#e5deb8" stroke-dasharray="3,3" stroke-width="1"></line>
+        <text x="39" y="119" text-anchor="end" font-size="10" fill="#6b7280" font-family="system-ui">₹500</text>
+      
+        <line x1="45" y1="72.5" x2="620" y2="72.5" stroke="#e5deb8" stroke-dasharray="3,3" stroke-width="1"></line>
+        <text x="39" y="76.5" text-anchor="end" font-size="10" fill="#6b7280" font-family="system-ui">₹750</text>
+      
+        <line x1="45" y1="30" x2="620" y2="30" stroke="#e5deb8" stroke-dasharray="3,3" stroke-width="1"></line>
+        <text x="39" y="34" text-anchor="end" font-size="10" fill="#6b7280" font-family="system-ui">₹1.0k</text>
+      
+        
+        <!-- Day 0: ಸೋಮ -->
+        <g class="chart-day-group" data-day-index="0" tabindex="0" role="button" aria-label="ಸೋಮ: Sales ₹0, Expenses ₹0">
+          <!-- Sales Bar (Emerald) -->
+          <font><rect class="chart-bar bar-sales" x="57.785714285714285" y="200" width="26.285714285714285" height="0" rx="4" fill="#0b5d46">
+            <title>ಸೋಮ ಮಾರಾಟ: ₹0</title>
+          </rect>
+          
+          <rect class="chart-bar bar-expenses" x="88.07142857142857" y="200" width="26.285714285714285" height="0" rx="4" fill="#b91c1c">
+            <title>ಸೋಮ ಖರ್ಚು: ₹0</title>
+          </rect></font><!-- Expense Bar (Red) -->
+        </g>
+      
+        <!-- Day 1: ಮಂಗಳ -->
+        <g class="chart-day-group" data-day-index="1" tabindex="0" role="button" aria-label="ಮಂಗಳ: Sales ₹0, Expenses ₹0">
+          <!-- Sales Bar (Emerald) -->
+          <font><rect class="chart-bar bar-sales" x="139.92857142857144" y="200" width="26.285714285714285" height="0" rx="4" fill="#0b5d46">
+            <title>ಮಂಗಳ ಮಾರಾಟ: ₹0</title>
+          </rect>
+          
+          <rect class="chart-bar bar-expenses" x="170.21428571428572" y="200" width="26.285714285714285" height="0" rx="4" fill="#b91c1c">
+            <title>ಮಂಗಳ ಖರ್ಚು: ₹0</title>
+          </rect></font><!-- Expense Bar (Red) -->
+        </g>
+      
+        <!-- Day 2: ಬುಧ -->
+        <g class="chart-day-group" data-day-index="2" tabindex="0" role="button" aria-label="ಬುಧ: Sales ₹0, Expenses ₹0">
+          <!-- Sales Bar (Emerald) -->
+          <font><rect class="chart-bar bar-sales" x="222.07142857142856" y="200" width="26.285714285714285" height="0" rx="4" fill="#0b5d46">
+            <title>ಬುಧ ಮಾರಾಟ: ₹0</title>
+          </rect>
+          
+          <rect class="chart-bar bar-expenses" x="252.35714285714283" y="200" width="26.285714285714285" height="0" rx="4" fill="#b91c1c">
+            <title>ಬುಧ ಖರ್ಚು: ₹0</title>
+          </rect></font><!-- Expense Bar (Red) -->
+        </g>
+      
+        <!-- Day 3: ಗುರು -->
+        <g class="chart-day-group" data-day-index="3" tabindex="0" role="button" aria-label="ಗುರು: Sales ₹0, Expenses ₹0">
+          <!-- Sales Bar (Emerald) -->
+          <font><rect class="chart-bar bar-sales" x="304.2142857142857" y="200" width="26.285714285714285" height="0" rx="4" fill="#0b5d46">
+            <title>ಗುರು ಮಾರಾಟ: ₹0</title>
+          </rect>
+          
+          <rect class="chart-bar bar-expenses" x="334.5" y="200" width="26.285714285714285" height="0" rx="4" fill="#b91c1c">
+            <title>ಗುರು ಖರ್ಚು: ₹0</title>
+          </rect></font><!-- Expense Bar (Red) -->
+        </g>
+      
+        <!-- Day 4: ಶುಕ್ರ -->
+        <g class="chart-day-group" data-day-index="4" tabindex="0" role="button" aria-label="ಶುಕ್ರ: Sales ₹0, Expenses ₹0">
+          <!-- Sales Bar (Emerald) -->
+          <font><rect class="chart-bar bar-sales" x="386.35714285714283" y="200" width="26.285714285714285" height="0" rx="4" fill="#0b5d46">
+            <title>ಶುಕ್ರ ಮಾರಾಟ: ₹0</title>
+          </rect>
+          
+          <rect class="chart-bar bar-expenses" x="416.6428571428571" y="200" width="26.285714285714285" height="0" rx="4" fill="#b91c1c">
+            <title>ಶುಕ್ರ ಖರ್ಚು: ₹0</title>
+          </rect></font><!-- Expense Bar (Red) -->
+        </g>
+      
+        <!-- Day 5: ಶನಿ -->
+        <g class="chart-day-group" data-day-index="5" tabindex="0" role="button" aria-label="ಶನಿ: Sales ₹0, Expenses ₹0">
+          <!-- Sales Bar (Emerald) -->
+          <font><rect class="chart-bar bar-sales" x="468.49999999999994" y="200" width="26.285714285714285" height="0" rx="4" fill="#0b5d46">
+            <title>ಶನಿ ಮಾರಾಟ: ₹0</title>
+          </rect>
+          
+          <rect class="chart-bar bar-expenses" x="498.7857142857142" y="200" width="26.285714285714285" height="0" rx="4" fill="#b91c1c">
+            <title>ಶನಿ ಖರ್ಚು: ₹0</title>
+          </rect></font><!-- Expense Bar (Red) -->
+        </g>
+      
+        <!-- Day 6: ಭಾನು -->
+        <g class="chart-day-group" data-day-index="6" tabindex="0" role="button" aria-label="ಭಾನು: Sales ₹0, Expenses ₹0">
+          <!-- Sales Bar (Emerald) -->
+          <font><rect class="chart-bar bar-sales" x="550.6428571428571" y="200" width="26.285714285714285" height="0" rx="4" fill="#0b5d46">
+            <title>ಭಾನು ಮಾರಾಟ: ₹0</title>
+          </rect>
+          
+          <rect class="chart-bar bar-expenses" x="580.9285714285714" y="200" width="26.285714285714285" height="0" rx="4" fill="#b91c1c">
+            <title>ಭಾನು ಖರ್ಚು: ₹0</title>
+          </rect></font><!-- Expense Bar (Red) -->
+        </g>
+      
+        
+        <text x="86.07142857142857" y="226" text-anchor="middle" font-size="12" font-weight="600" fill="#1f2937" font-family="system-ui">Soma</text>
+      
+        <text x="168.21428571428572" y="226" text-anchor="middle" font-size="12" font-weight="600" fill="#1f2937" font-family="system-ui">Mangala</text>
+      
+        <text x="250.35714285714283" y="226" text-anchor="middle" font-size="12" font-weight="600" fill="#1f2937" font-family="system-ui">Mercury</text>
+      
+        <text x="332.5" y="226" text-anchor="middle" font-size="12" font-weight="600" fill="#1f2937" font-family="system-ui">Guru</text>
+      
+        <text x="414.6428571428571" y="226" text-anchor="middle" font-size="12" font-weight="600" fill="#1f2937" font-family="system-ui">Venus</text>
+      
+        <text x="496.7857142857142" y="226" text-anchor="middle" font-size="12" font-weight="600" fill="#1f2937" font-family="system-ui">Saturday</text>
+      
+        <text x="578.9285714285714" y="226" text-anchor="middle" font-size="12" font-weight="600" fill="#1f2937" font-family="system-ui">Bhanu</text>
+      
+      </svg>
+    </div>
+        <div id="chart-day-detail-banner" class="chart-day-detail-banner"> Click on the day bar for details. </div>
+      </div>
+
+      <!-- Sample Data Controls Toolbar -->
+      <div class="sample-data-toolbar">
+        <div>
+          <font><strong>🧪 <span data-i18n="sampleBadge">Sample</span> data:</strong> <span style="font-size: 0.85rem; color: #555;">Include real sample transactions to test.</span></font>
+        </div>
+        <div class="sample-toolbar-buttons">
+          <button id="btn-add-sample" class="btn-sample" data-i18n="addSampleDataBtn">Add Sample Data</button>
+          <button id="btn-clear-sample" class="btn-sample" data-i18n="clearSampleDataBtn">Clear Sample Data</button>
+          <button id="btn-clear-all" class="btn-sample btn-danger" data-i18n="clearAllBtn">Clear All Data</button>
+        </div>
+      </div>
+
+      <!-- Recent Transactions Section -->
+      <div class="recent-activity-section">
+        <h2 class="section-title" data-i18n="recentActivity">Recent Transactions</h2>
+        <ul id="recent-activity-list" class="record-list"><li class="record-item record-credit">
+      <div class="record-left">
+        <div class="record-header-line">
+          <span class="badge badge-credit">credit</span>
+          
+          
+          <span class="record-name">👤 Lakshmi</span>
+        </div>
+        <div class="record-text-desc">A 200-rupee loan for Lakshmi</div>
+        <div class="record-time">02:04 pm</div>
+      </div>
+      <div class="record-right">
+        <div class="record-amount">₹200</div>
+        
+      </div>
+    </li></ul>
+      </div>
+
+    </section>
+
+    <!-- TAB 2: LEDGER (ಖಾತೆ ಲೆಕ್ಕ) -->
+    <section id="tab-ledger" class="tab-panel" role="tabpanel">
+      <h2 class="section-title" data-i18n="tabLedger">Ledger</h2>
+
+      <!-- Filter Buttons -->
+      <div class="ledger-filters" role="toolbar" aria-label="Filter ledger records">
+        <button class="filter-btn active" data-ledger-filter="all" data-i18n="filterAll">Everything</button>
+        <button class="filter-btn" data-ledger-filter="sale" data-i18n="filterSales">Sales</button>
+        <button class="filter-btn" data-ledger-filter="expense" data-i18n="filterExpenses">Cost</button>
+        <button class="filter-btn" data-ledger-filter="credit" data-i18n="filterCredit">Loan</button>
+        <button class="filter-btn" data-ledger-filter="repayment" data-i18n="repayment">Returned</button>
+        <button class="filter-btn" data-ledger-filter="profit_note" data-i18n="filterNotes">Note</button>
+      </div>
+
+      <!-- Full Ledger List -->
+      <ul id="ledger-full-list" class="record-list"><li class="record-item record-credit">
+      <div class="record-left">
+        <div class="record-header-line">
+          <span class="badge badge-credit">credit</span>
+          
+          
+          <span class="record-name">👤 Lakshmi</span>
+        </div>
+        <div class="record-text-desc">ಲಕ್ಷ್ಮಿಗೆ 200 ರೂಪಾಯಿ ಸಾಲ</div>
+        <div class="record-time">02:04 pm</div>
+      </div>
+      <div class="record-right">
+        <div class="record-amount">₹200</div>
+        <button class="btn-delete" title="Delete record" data-delete-id="rec_1795941287518_bw2x21">🗑️</button>
+      </div>
+    </li></ul>
+    </section>
+
+    <!-- TAB 3: CUSTOMER CREDIT (ಗ್ರಾಹಕರ ಸಾಲ / KHAATA) -->
+    <section id="tab-credit" class="tab-panel" role="tabpanel">
+      <h2 class="section-title" data-i18n="tabCredit">Customer Credit</h2>
+      <p style="margin-bottom: 1.25rem; font-size: 0.95rem; color: #4b5563;"> Record the loan or payment via voice: "Ramesh gave 100 rupees", "Lakshmi gave 200 rupees", "How much should Ramesh pay?". </p>
+      <div id="credit-customer-list" class="credit-list"><div class="credit-card has-balance">
+        <div class="credit-card-header">
+          <div class="credit-customer-name">👤 Lakshmi</div>
+          <div><span class="badge badge-credit">₹200 ಬಾಕಿ</span></div>
+        </div>
+        <div class="credit-details-grid">
+          <div>
+            <div class="credit-detail-label">ಒಟ್ಟು ಸಾಲ</div>
+            <div class="credit-detail-val">₹200</div>
+          </div>
+          <div>
+            <div class="credit-detail-label">ಪಾವತಿ</div>
+            <div class="credit-detail-val">₹0</div>
+          </div>
+          <div>
+            <div class="credit-detail-label">ಬಾಕಿ / ಮುಂಗಡ</div>
+            <div class="credit-detail-val highlight">₹200</div>
+          </div>
+        </div>
+        <div class="credit-card-actions">
+          
+            <button class="btn-repay" data-repay-customer="Lakshmi" data-repay-amount="200">
+              💵 ಸಾಲ ತೀರಿಸಿ
+            </button>
+          
+          <button class="btn-view-history" data-toggle-history="hist-0-Lakshmi">
+            📜 ಇತಿಹಾಸ
+          </button>
+        </div>
+        <div id="hist-0-Lakshmi" class="customer-history-box">
+          <div style="font-size:0.75rem; font-weight:700; color:#6b7280; margin-bottom:4px;">
+            ಪಾವತಿ ಇತಿಹಾಸ (Payment History):
+          </div>
+          
+            <div class="history-item">
+              <span>29 Nov - <strong>ಸಾಲ</strong>: ಲಕ್ಷ್ಮಿಗೆ 200 ರೂಪಾಯಿ ಸಾಲ</span>
+              <span style="font-weight:700;">₹200</span>
+            </div>
+          
+        </div>
+      </div></div>
+    </section>
+
+    <!-- TAB 4: INVENTORY (ದಾಸ್ತಾನು / ಸ್ಟಾಕ್) -->
+    <section id="tab-inventory" class="tab-panel" role="tabpanel">
+      <h2 class="section-title" data-i18n="inventoryTitle">Inventory Management</h2>
+      
+      <!-- Low Stock Threshold Setting Bar -->
+      <div class="inventory-controls-bar">
+        <div class="threshold-control">
+          <span>⚠️ <span data-i18n="lowStockThresholdLabel">Low stock warning threshold:</span></span>
+          <input type="number" id="inventory-threshold-input" class="threshold-input" value="5" min="1" max="100">
+        </div>
+      </div>
+
+      <!-- Add inventory manual fallback form -->
+      <div class="inventory-form" style="margin-bottom: 1.25rem;">
+        <form id="inventory-form" class="inventory-inputs">
+          <input type="text" id="inv-item-name" data-i18n-placeholder="inventoryItemPlaceholder" placeholder="Material (e.g., tomato)..." required="">
+          <input type="number" id="inv-item-qty" data-i18n-placeholder="inventoryQtyPlaceholder" placeholder="Quantity (e.g., 20)..." min="1" required="">
+          <select id="inv-item-unit" class="typed-input" style="flex:0.5; min-width:90px;">
+            <option value="kg">Kg</option>
+            <option value="packet">Packet (pkt)</option>
+            <option value="liter">Liters (ltr)</option>
+            <option value="dozen">Dozen (DZ)</option>
+            <option value="piece">Piece (PCS)</option>
+          </select>
+          <button type="submit" class="btn-send" data-i18n="addStockBtn">Add inventory</button>
+        </form>
+      </div>
+
+      <div id="inventory-items-grid" class="inventory-grid"><div class="inventory-card is-low-stock">
+        <div class="inventory-card-header">
+          <div>
+            <div class="inventory-item-title">ಟೊಮೇಟೊ</div>
+            <div class="inventory-subname">Tomato</div>
+          </div>
+          <span class="badge badge-low-stock">ಕಡಿಮೆ ಸ್ಟಾಕ್</span>
+        </div>
+        <div style="display:flex; justify-content:space-between; align-items:baseline; margin:0.5rem 0;">
+          <span style="font-size:0.85rem; color:#6b7280; font-weight:600;">ಪ್ರಮಾಣ:</span>
+          <span class="inventory-qty-badge ">0 kg</span>
+        </div>
+        <div class="inventory-actions-mini">
+          <button class="btn-inv-mini" data-inv-action="add" data-inv-id="tomato">+ 1 kg</button>
+          <button class="btn-inv-mini" data-inv-action="reduce" data-inv-id="tomato">- 1 kg</button>
+          <button class="btn-inv-mini" style="flex:0.5; color:#b91c1c;" data-inv-action="delete" data-inv-id="tomato">🗑️</button>
+        </div>
+      </div><div class="inventory-card is-low-stock">
+        <div class="inventory-card-header">
+          <div>
+            <div class="inventory-item-title">ಈರುಳ್ಳಿ</div>
+            <div class="inventory-subname">Onion</div>
+          </div>
+          <span class="badge badge-low-stock">ಕಡಿಮೆ ಸ್ಟಾಕ್</span>
+        </div>
+        <div style="display:flex; justify-content:space-between; align-items:baseline; margin:0.5rem 0;">
+          <span style="font-size:0.85rem; color:#6b7280; font-weight:600;">ಪ್ರಮಾಣ:</span>
+          <span class="inventory-qty-badge ">0 kg</span>
+        </div>
+        <div class="inventory-actions-mini">
+          <button class="btn-inv-mini" data-inv-action="add" data-inv-id="onion">+ 1 kg</button>
+          <button class="btn-inv-mini" data-inv-action="reduce" data-inv-id="onion">- 1 kg</button>
+          <button class="btn-inv-mini" style="flex:0.5; color:#b91c1c;" data-inv-action="delete" data-inv-id="onion">🗑️</button>
+        </div>
+      </div><div class="inventory-card is-low-stock">
+        <div class="inventory-card-header">
+          <div>
+            <div class="inventory-item-title">ಆಲೂಗಡ್ಡೆ</div>
+            <div class="inventory-subname">Potato</div>
+          </div>
+          <span class="badge badge-low-stock">ಕಡಿಮೆ ಸ್ಟಾಕ್</span>
+        </div>
+        <div style="display:flex; justify-content:space-between; align-items:baseline; margin:0.5rem 0;">
+          <span style="font-size:0.85rem; color:#6b7280; font-weight:600;">ಪ್ರಮಾಣ:</span>
+          <span class="inventory-qty-badge ">0 kg</span>
+        </div>
+        <div class="inventory-actions-mini">
+          <button class="btn-inv-mini" data-inv-action="add" data-inv-id="potato">+ 1 kg</button>
+          <button class="btn-inv-mini" data-inv-action="reduce" data-inv-id="potato">- 1 kg</button>
+          <button class="btn-inv-mini" style="flex:0.5; color:#b91c1c;" data-inv-action="delete" data-inv-id="potato">🗑️</button>
+        </div>
+      </div><div class="inventory-card is-low-stock">
+        <div class="inventory-card-header">
+          <div>
+            <div class="inventory-item-title">ಅಕ್ಕಿ</div>
+            <div class="inventory-subname">Rice</div>
+          </div>
+          <span class="badge badge-low-stock">ಕಡಿಮೆ ಸ್ಟಾಕ್</span>
+        </div>
+        <div style="display:flex; justify-content:space-between; align-items:baseline; margin:0.5rem 0;">
+          <span style="font-size:0.85rem; color:#6b7280; font-weight:600;">ಪ್ರಮಾಣ:</span>
+          <span class="inventory-qty-badge ">0 kg</span>
+        </div>
+        <div class="inventory-actions-mini">
+          <button class="btn-inv-mini" data-inv-action="add" data-inv-id="rice">+ 1 kg</button>
+          <button class="btn-inv-mini" data-inv-action="reduce" data-inv-id="rice">- 1 kg</button>
+          <button class="btn-inv-mini" style="flex:0.5; color:#b91c1c;" data-inv-action="delete" data-inv-id="rice">🗑️</button>
+        </div>
+      </div><div class="inventory-card is-low-stock">
+        <div class="inventory-card-header">
+          <div>
+            <div class="inventory-item-title">ಹಾಲು</div>
+            <div class="inventory-subname">Milk</div>
+          </div>
+          <span class="badge badge-low-stock">ಕಡಿಮೆ ಸ್ಟಾಕ್</span>
+        </div>
+        <div style="display:flex; justify-content:space-between; align-items:baseline; margin:0.5rem 0;">
+          <span style="font-size:0.85rem; color:#6b7280; font-weight:600;">ಪ್ರಮಾಣ:</span>
+          <span class="inventory-qty-badge ">0 packet</span>
+        </div>
+        <div class="inventory-actions-mini">
+          <button class="btn-inv-mini" data-inv-action="add" data-inv-id="milk">+ 1 packet</button>
+          <button class="btn-inv-mini" data-inv-action="reduce" data-inv-id="milk">- 1 packet</button>
+          <button class="btn-inv-mini" style="flex:0.5; color:#b91c1c;" data-inv-action="delete" data-inv-id="milk">🗑️</button>
+        </div>
+      </div><div class="inventory-card is-low-stock">
+        <div class="inventory-card-header">
+          <div>
+            <div class="inventory-item-title">ಸಕ್ಕರೆ</div>
+            <div class="inventory-subname">Sugar</div>
+          </div>
+          <span class="badge badge-low-stock">ಕಡಿಮೆ ಸ್ಟಾಕ್</span>
+        </div>
+        <div style="display:flex; justify-content:space-between; align-items:baseline; margin:0.5rem 0;">
+          <span style="font-size:0.85rem; color:#6b7280; font-weight:600;">ಪ್ರಮಾಣ:</span>
+          <span class="inventory-qty-badge ">0 kg</span>
+        </div>
+        <div class="inventory-actions-mini">
+          <button class="btn-inv-mini" data-inv-action="add" data-inv-id="sugar">+ 1 kg</button>
+          <button class="btn-inv-mini" data-inv-action="reduce" data-inv-id="sugar">- 1 kg</button>
+          <button class="btn-inv-mini" style="flex:0.5; color:#b91c1c;" data-inv-action="delete" data-inv-id="sugar">🗑️</button>
+        </div>
+      </div><div class="inventory-card is-low-stock">
+        <div class="inventory-card-header">
+          <div>
+            <div class="inventory-item-title">ಎಣ್ಣೆ</div>
+            <div class="inventory-subname">Cooking Oil</div>
+          </div>
+          <span class="badge badge-low-stock">ಕಡಿಮೆ ಸ್ಟಾಕ್</span>
+        </div>
+        <div style="display:flex; justify-content:space-between; align-items:baseline; margin:0.5rem 0;">
+          <span style="font-size:0.85rem; color:#6b7280; font-weight:600;">ಪ್ರಮಾಣ:</span>
+          <span class="inventory-qty-badge ">0 liter</span>
+        </div>
+        <div class="inventory-actions-mini">
+          <button class="btn-inv-mini" data-inv-action="add" data-inv-id="oil">+ 1 liter</button>
+          <button class="btn-inv-mini" data-inv-action="reduce" data-inv-id="oil">- 1 liter</button>
+          <button class="btn-inv-mini" style="flex:0.5; color:#b91c1c;" data-inv-action="delete" data-inv-id="oil">🗑️</button>
+        </div>
+      </div><div class="inventory-card is-low-stock">
+        <div class="inventory-card-header">
+          <div>
+            <div class="inventory-item-title">ಬೇಳೆ</div>
+            <div class="inventory-subname">Dal</div>
+          </div>
+          <span class="badge badge-low-stock">ಕಡಿಮೆ ಸ್ಟಾಕ್</span>
+        </div>
+        <div style="display:flex; justify-content:space-between; align-items:baseline; margin:0.5rem 0;">
+          <span style="font-size:0.85rem; color:#6b7280; font-weight:600;">ಪ್ರಮಾಣ:</span>
+          <span class="inventory-qty-badge ">0 kg</span>
+        </div>
+        <div class="inventory-actions-mini">
+          <button class="btn-inv-mini" data-inv-action="add" data-inv-id="dal">+ 1 kg</button>
+          <button class="btn-inv-mini" data-inv-action="reduce" data-inv-id="dal">- 1 kg</button>
+          <button class="btn-inv-mini" style="flex:0.5; color:#b91c1c;" data-inv-action="delete" data-inv-id="dal">🗑️</button>
+        </div>
+      </div><div class="inventory-card is-low-stock">
+        <div class="inventory-card-header">
+          <div>
+            <div class="inventory-item-title">ಟೀ ಪುಡಿ</div>
+            <div class="inventory-subname">Tea Powder</div>
+          </div>
+          <span class="badge badge-low-stock">ಕಡಿಮೆ ಸ್ಟಾಕ್</span>
+        </div>
+        <div style="display:flex; justify-content:space-between; align-items:baseline; margin:0.5rem 0;">
+          <span style="font-size:0.85rem; color:#6b7280; font-weight:600;">ಪ್ರಮಾಣ:</span>
+          <span class="inventory-qty-badge ">0 packet</span>
+        </div>
+        <div class="inventory-actions-mini">
+          <button class="btn-inv-mini" data-inv-action="add" data-inv-id="tea">+ 1 packet</button>
+          <button class="btn-inv-mini" data-inv-action="reduce" data-inv-id="tea">- 1 packet</button>
+          <button class="btn-inv-mini" style="flex:0.5; color:#b91c1c;" data-inv-action="delete" data-inv-id="tea">🗑️</button>
+        </div>
+      </div><div class="inventory-card is-low-stock">
+        <div class="inventory-card-header">
+          <div>
+            <div class="inventory-item-title">ಮೊಟ್ಟೆ</div>
+            <div class="inventory-subname">Eggs</div>
+          </div>
+          <span class="badge badge-low-stock">ಕಡಿಮೆ ಸ್ಟಾಕ್</span>
+        </div>
+        <div style="display:flex; justify-content:space-between; align-items:baseline; margin:0.5rem 0;">
+          <span style="font-size:0.85rem; color:#6b7280; font-weight:600;">ಪ್ರಮಾಣ:</span>
+          <span class="inventory-qty-badge ">0 dozen</span>
+        </div>
+        <div class="inventory-actions-mini">
+          <button class="btn-inv-mini" data-inv-action="add" data-inv-id="egg">+ 1 dozen</button>
+          <button class="btn-inv-mini" data-inv-action="reduce" data-inv-id="egg">- 1 dozen</button>
+          <button class="btn-inv-mini" style="flex:0.5; color:#b91c1c;" data-inv-action="delete" data-inv-id="egg">🗑️</button>
+        </div>
+      </div><div class="inventory-card is-low-stock">
+        <div class="inventory-card-header">
+          <div>
+            <div class="inventory-item-title">ಬ್ರೆಡ್</div>
+            <div class="inventory-subname">Bread</div>
+          </div>
+          <span class="badge badge-low-stock">ಕಡಿಮೆ ಸ್ಟಾಕ್</span>
+        </div>
+        <div style="display:flex; justify-content:space-between; align-items:baseline; margin:0.5rem 0;">
+          <span style="font-size:0.85rem; color:#6b7280; font-weight:600;">ಪ್ರಮಾಣ:</span>
+          <span class="inventory-qty-badge ">0 packet</span>
+        </div>
+        <div class="inventory-actions-mini">
+          <button class="btn-inv-mini" data-inv-action="add" data-inv-id="bread">+ 1 packet</button>
+          <button class="btn-inv-mini" data-inv-action="reduce" data-inv-id="bread">- 1 packet</button>
+          <button class="btn-inv-mini" style="flex:0.5; color:#b91c1c;" data-inv-action="delete" data-inv-id="bread">🗑️</button>
+        </div>
+      </div></div>
+    </section>
+
+    <!-- TAB 5: REPORTS (ವರದಿಗಳು) -->
+    <section id="tab-reports" class="tab-panel" role="tabpanel">
+      <h2 class="section-title" data-i18n="tabReports">Reports</h2>
+
+      <!-- Timeframe Switcher & Download Report Button -->
+      <div class="reports-toolbar-card">
+        <div class="timeframe-tabs">
+          <button class="timeframe-btn active" data-report-timeframe="today" data-i18n="timeframeToday">Today</button>
+          <button class="timeframe-btn" data-report-timeframe="week" data-i18n="timeframeWeek">This Week</button>
+          <button class="timeframe-btn" data-report-timeframe="month" data-i18n="timeframeMonth">This Month</button>
+        </div>
+        <button id="btn-download-report" class="btn-download-pdf">
+          <span>📄</span>
+          <span data-i18n="downloadReportBtn">Report Download / Print PDF</span>
+        </button>
+      </div>
+
+      <!-- Report KPI Cards -->
+      <div class="kpi-grid">
+        <div class="kpi-card kpi-card-sales">
+          <div class="kpi-title">
+            <span>💰</span>
+            <span id="report-sales-title">Selected Period Sales</span>
+          </div>
+          <div id="report-sales-amount" class="kpi-value">₹0</div>
+        </div>
+
+        <div class="kpi-card kpi-card-expenses">
+          <div class="kpi-title">
+            <span>📉</span>
+            <span id="report-expenses-title">Expenses for selected periods</span>
+          </div>
+          <div id="report-expenses-amount" class="kpi-value">₹0</div>
+        </div>
+
+        <div class="kpi-card kpi-card-profit">
+          <div class="kpi-title">
+            <span>✨</span>
+            <span id="report-profit-title">Estimated net profit</span>
+          </div>
+          <div id="report-profit-amount" class="kpi-value positive">₹0</div>
+        </div>
+
+        <div class="kpi-card kpi-card-credit">
+          <div class="kpi-title">
+            <span>🤝</span>
+            <span>Outstanding debt</span>
+          </div>
+          <div id="report-credit-amount" class="kpi-value">₹200</div>
+        </div>
+      </div>
+
+      <!-- Period Transaction Breakdown -->
+      <h3 class="section-title" style="margin-top: 1.5rem;" data-i18n="reportPeriodTransactions">Transactions during this period</h3>
+      <ul id="report-period-list" class="record-list"><li class="record-item record-credit">
+      <div class="record-left">
+        <div class="record-header-line">
+          <span class="badge badge-credit">credit</span>
+          
+          
+          <span class="record-name">👤 Lakshmi</span>
+        </div>
+        <div class="record-text-desc">ಲಕ್ಷ್ಮಿಗೆ 200 ರೂಪಾಯಿ ಸಾಲ</div>
+        <div class="record-time">02:04 pm</div>
+      </div>
+      <div class="record-right">
+        <div class="record-amount">₹200</div>
+        
+      </div>
+    </li></ul>
+    </section>
+
+  </main>
+
+  <!-- MODAL: CLARIFICATION & SELF-LEARNING (Problem 1) -->
+  <div id="clarification-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="clarification-title">
+    <div class="modal-box">
+      <h3 id="clarification-title" class="modal-title" data-i18n="clarifyTitle">ವಿವರ ದೃಢೀಕರಿಸಿ</h3>
+      <p id="clarification-prompt-text" class="modal-prompt">ನಾನು 20 ರೂಪಾಯಿ ಕೇಳಿದೆ. ಇದು ಮಾರಾಟವೇ, ಖರ್ಚೇ, ಸಾಲವೇ ಅಥವಾ ವಾಪಸ್ ಬಂದಿದ್ದೇ?</p>
+      
+      <div class="modal-actions-grid">
+        <button class="btn-clarify btn-clarify-sale" data-choose-intent="sale">
+          <span>💰</span>
+          <span>ಮಾರಾಟ (Sale)</span>
+        </button>
+        <button class="btn-clarify btn-clarify-expense" data-choose-intent="expense">
+          <span>📉</span>
+          <span>ಖರ್ಚು (Expense)</span>
+        </button>
+        <button class="btn-clarify btn-clarify-credit" data-choose-intent="credit">
+          <span>🤝</span>
+          <span>ಸಾಲ (Credit Given)</span>
+        </button>
+        <button class="btn-clarify btn-clarify-repayment" data-choose-intent="repayment">
+          <span>💵</span>
+          <span>ವಾಪಸ್ (Payment Received)</span>
+        </button>
+      </div>
+
+      <button id="btn-clarify-cancel" class="btn-clarify-cancel" data-i18n="cancelBtn">ರದ್ದುಮಾಡಿ</button>
+    </div>
+  </div>
+
+  <!-- MODAL: SIMILAR CUSTOMER DUPLICATE CHECK (Problem 2) -->
+  <div id="similar-customer-modal" class="modal-overlay" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <h3 class="modal-title" data-i18n="similarCustomerTitle">ಗ್ರಾಹಕರ ದೃಢೀಕರಣ</h3>
+      <p id="similar-customer-prompt" class="modal-prompt"></p>
+      <div class="modal-actions-grid">
+        <button id="btn-confirm-same-customer" class="btn-clarify btn-clarify-sale">
+          <span>✓</span>
+          <span data-i18n="sameCustomerBtn">ಹೌದು, ಇದೇ ಗ್ರಾಹಕರು</span>
+        </button>
+        <button id="btn-confirm-new-customer" class="btn-clarify btn-clarify-credit">
+          <span>+</span>
+          <span data-i18n="newCustomerBtn">ಇಲ್ಲ, ಹೊಸ ಗ್ರಾಹಕರು</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: MISSING CUSTOMER NAME FOR CREDIT -->
+  <div id="customer-name-modal" class="modal-overlay" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <h3 class="modal-title" data-i18n="missingNameTitle">ಗ್ರಾಹಕರ ಹೆಸರು ಅಗತ್ಯವಿದೆ</h3>
+      <p id="customer-name-prompt-text" class="modal-prompt">ಯಾರಿಗೆ ಸಾಲ ನೀಡಲಾಗಿದೆ? ಹೆಸರು ಬರೆಯಿರಿ:</p>
+      <input type="text" id="modal-customer-name-input" class="typed-input" style="width: 100%; margin-bottom: 1rem;" data-i18n-placeholder="customerNamePlaceholder" placeholder="ಗ್ರಾಹಕರ ಹೆಸರು (ಉದಾ: ರಮೇಶ್ / Ramesh)" autocomplete="off">
+      <div style="display: flex; gap: 0.5rem;">
+        <button id="btn-save-customer-name" class="btn-clarify btn-clarify-sale" style="flex:1;" data-i18n="saveBtn">ಉಳಿಸಿ</button>
+        <button id="btn-cancel-customer-name" class="btn-clarify-cancel" style="flex:1;" data-i18n="cancelBtn">ರದ್ದುಮಾಡಿ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: GUIDED TOUR (Problem 5) -->
+  <div id="tour-modal" class="modal-overlay" role="dialog" aria-modal="true">
+    <div class="modal-box tour-step-card">
+      <div id="tour-icon" class="tour-step-icon">📊</div>
+      <h3 id="tour-title" class="modal-title">Step 3: Profit Target &amp; PDF Report</h3>
+      <p id="tour-desc" class="tour-step-desc">Achieve the day's profit goal and celebrate! View this week's or month's reports and download print/PDF.</p>
+      <div class="tour-progress-dots">
+        <span class="tour-dot" data-step-dot="1"></span>
+        <span class="tour-dot" data-step-dot="2"></span>
+        <span class="tour-dot active" data-step-dot="3"></span>
+      </div>
+      <div style="display: flex; gap: 0.5rem;">
+        <button id="btn-tour-next" class="btn-clarify btn-clarify-sale" style="flex: 2;"> Next ➔ </button>
+        <button id="btn-tour-skip" class="btn-clarify-cancel" style="flex: 1;"> Finish (Skip) </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast-notification" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- Footer -->
+  <footer class="app-footer">
+    <p><strong>ArthaSetu –</strong> Scaler × Flow Hackathon (Theme: Livelihoods &amp; Small Business)</p>
+    <p data-i18n="systemFontNotice">Offline system font used. No external API or server is required.</p>
+  </footer>
+
+  <!-- Application Modules -->
+  <script src="./js/lexicon.js"></script>
+  <script src="./js/parser.js"></script>
+  <script src="./js/inventory.js"></script>
+  <script src="./js/reports.js"></script>
+  <script src="./js/ledger.js"></script>
+  <script src="./js/voice.js"></script>
+  <script src="./js/ui.js"></script>
+  <script src="./js/i18n.js"></script>
+
+
+  <script src="./js/app.js"></script>
+</body></html>
