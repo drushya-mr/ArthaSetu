@@ -2,6 +2,12 @@
 
 ArthaSetu is a browser-based, offline-first business and bookkeeping assistant designed for street vendors and small shopkeepers. This package is built around the supplied ArthaSetu HTML page and its five-tab interface.
 
+## Live Demo
+
+**Try ArthaSetu here:** https://arthasetu-v66h.netlify.app
+
+**Source code:** https://github.com/drushya-mr/ArthaSetu
+
 ## Run the project
 
 1. Extract `ArthaSetu_Final.zip`.
