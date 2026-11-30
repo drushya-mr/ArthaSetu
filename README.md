@@ -1,5 +1,10 @@
 # ArthaSetu — Connecting People with Financial Clarity
 
+
+## 🎥 Demo Video
+
+Watch the ArthaSetu project walkthrough: [Watch Demo on YouTube](https://youtu.be/5XUUU94XXiA?si=83TctUJEK5cTqmFB)
+
 ArthaSetu is a browser-based, offline-first bookkeeping and inventory assistant designed for street vendors and small shopkeepers. It supports Kannada and English interfaces, typed commands, and browser-based voice input where supported.
 
 ## Live Demo
