@@ -1,0 +1,7 @@
+services:
+  arthasetu:
+    build: .
+    container_name: arthasetu
+    ports:
+      - "3000:80"
+    restart: unless-stopped
